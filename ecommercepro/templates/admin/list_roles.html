@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Roles List - Ecommerce Pro{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="content">
+        <div class="page-header">
+            <div class="page-title">
+                <h4>Roles List</h4>
+                <h6>Manage roles and permissions</h6>
+            </div>
+            <div class="text-end">
+                <a href="{% url 'add_role' %}" class="btn btn-primary">Add New Role</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Role Name</th>
+                                <th>Description</th>
+                                <th>Permissions</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for role in roles %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ role.name }}</td>
+                                <td>{{ role.description }}</td>
+                                <td>
+                                    {% for perm in role.permissions.all %}
+                                        <span class="badge bg-info">{{ perm.name }}</span>
+                                    {% empty %}
+                                        <span class="text-muted">No permissions</span>
+                                    {% endfor %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'edit_role' role.id %}" class="btn btn-sm btn-warning">Edit</a>
+                                    <a href="{% url 'delete_role' role.id %}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?');">Delete</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">No roles found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

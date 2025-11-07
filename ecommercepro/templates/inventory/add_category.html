@@ -1,0 +1,79 @@
+
+{% extends "inventory/inventory_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">
+        <h4>Add Product Category</h4>
+        <h6>Create a new product category</h6>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="row">
+
+            <div class="col-lg-6 col-sm-6 col-12">
+              <div class="form-group">
+                <label>Category Name</label>
+                <input type="text" name="name" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="col-lg-6 col-sm-6 col-12">
+              <div class="form-group">
+                <label>Category Code</label>
+                <input type="text" name="code" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="col-lg-12">
+              <div class="form-group">
+                <label>Description</label>
+                <textarea class="form-control" name="description" rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="col-lg-6 col-sm-6 col-12">
+              <div class="form-group">
+                <label>Status</label>
+                <label>Status:</label>
+<select name="status" class="form-control">
+    <option value="True">Active</option>
+    <option value="False">Inactive</option>
+</select>
+
+              </div>
+            </div>
+
+            <div class="col-lg-12">
+              <div class="form-group">
+                <label>Category Image</label>
+                <div class="image-upload">
+                  <input type="file" name="image">
+                  <div class="image-uploads">
+                    <img src="{% static 'assets/img/icons/upload.svg' %}" alt="Upload">
+                    <h4>Drag and drop a file to upload</h4>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-12">
+              <button type="submit" class="btn btn-submit me-2">Submit</button>
+              <a href="{% url 'category_list' %}" class="btn btn-cancel">Cancel</a>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

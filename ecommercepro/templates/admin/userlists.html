@@ -1,0 +1,72 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="page-wrapper">
+    <div class="content">
+        <div class="page-header">
+            <div class="page-title">
+                <h4>User List</h4>
+                <h6>Manage your Users</h6>
+            </div>
+            <div class="page-btn">
+                <a href="{% url 'new_user' %}" class="btn btn-added">
+                    <img src="{% static 'assets/img/icons/plus.svg' %}" alt="img"> Add User
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table datanew">
+                        <thead>
+                            <tr>
+                                <th>User name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Created On</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.first_name }} {{ user.last_name }}</td>
+                                <td>{{ user.mobile }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.user_type }}</td>
+                                <td>{{ user.date_joined|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="bg-lightgreen badges">Active</span>
+                                    {% else %}
+                                        <span class="bg-lightred badges">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a class="me-3" href="{% url 'edit_role' user.id %}">
+                                        <img src="{% static 'assets/img/icons/edit.svg' %}" alt="img">
+                                    </a>
+                                    <a class="me-3 confirm-text" href="{% url 'delete_role' user.id %}">
+                                        <img src="{% static 'assets/img/icons/delete.svg' %}" alt="img">
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center">No users found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

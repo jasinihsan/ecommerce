@@ -1,0 +1,50 @@
+{% extends "index_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <h2 class="text-center mb-4">🛒 Your Shopping Cart</h2>
+
+  {% if cart_items %}
+  <table class="table table-striped">
+    <thead class="table-dark">
+      <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in cart_items %}
+      <tr>
+        <td>
+          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" width="80" class="rounded">
+          {{ item.product.name }}
+        </td>
+        <td>₹{{ item.product.price }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>₹{{ item.subtotal }}</td>
+        <td>
+          <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-danger btn-sm">
+            Remove
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="text-end mt-3">
+    <h4>Total: <strong>₹{{ total_price }}</strong></h4>
+    <a href="#" class="btn btn-success mt-2">Proceed to Checkout</a>
+  </div>
+  {% else %}
+  <div class="text-center mt-5">
+    <h4>Your cart is empty 🛍️</h4>
+    <a href="/shop/" class="btn btn-primary mt-3">Continue Shopping</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

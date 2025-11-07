@@ -1,0 +1,74 @@
+{% extends "inventory/inventory_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="content container-fluid">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="page-title">
+        <h4>Brand List</h4>
+        <h6>Manage all product brands</h6>
+      </div>
+      <div class="page-btn">
+        <a href="{% url 'add_brand' %}" class="btn btn-added">
+          <img src="{% static 'img/icons/plus.svg' %}" alt="img" class="me-2" />Add New Brand
+        </a>
+      </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table datanew">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Brand Image</th>
+                <th>Brand Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for brand in brands %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                  {% if brand.image %}
+                  <img src="{{ brand.image.url }}" alt="{{ brand.name }}" width="60" height="60" class="rounded">
+                  {% else %}
+                  <img src="{% static 'img/icons/no-image.png' %}" alt="No image" width="60" height="60">
+                  {% endif %}
+                </td>
+                <td>{{ brand.name }}</td>
+                <td>{{ brand.description|default:"—" }}</td>
+                <td>
+                  <span class="badge bg-success">Active</span>
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'edit_brand' brand.id %}" class="me-2">
+                    <img src="{% static 'img/icons/edit.svg' %}" alt="Edit"> Edit
+                  </a>
+                  <a href="{% url 'delete_brand' brand.id %}" class="text-danger">
+                    <img src="{% static 'img/icons/delete.svg' %}" alt="Delete"> Delete
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="6" class="text-center text-muted">No brands available.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

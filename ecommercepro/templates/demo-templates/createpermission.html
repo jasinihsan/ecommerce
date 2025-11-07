@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="content">
+        <div class="page-header">
+            <div class="page-title">
+                <h4>Create Permission</h4>
+                <h6>Manage and assign permissions to roles</h6>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{% url 'create_permission' %}">
+                    {% csrf_token %}
+
+                    <!-- Role Dropdown -->
+                    <div class="form-group mb-3">
+                        <label>Role</label>
+                        <select name="role" class="form-control" required>
+                            <option value="">Select Role</option>
+                            {% for role in roles %}
+                                <option value="{{ role }}">{{ role|capfirst }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Permission Name -->
+                    <div class="form-group mb-3">
+                        <label>Permission Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter permission name" required>
+                    </div>
+
+                    <!-- Codename -->
+                    <div class="form-group mb-3">
+                        <label>Codename</label>
+                        <input type="text" name="codename" class="form-control" placeholder="Enter codename" required>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn btn-primary">Create Permission</button>
+                </form>
+
+                <!-- Messages -->
+                {% if messages %}
+                    <div class="mt-3">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

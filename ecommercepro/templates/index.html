@@ -1,0 +1,89 @@
+{% extends "index_base.html" %}
+{% block content %}
+{% load static %}
+
+<!-- Hero Section -->
+<div class="site-blocks-cover" style="background-image: url('{% static "assets/images/hero_1.jpg" %}'); background-size: cover; background-position: center; height: 500px;" data-aos="fade">
+  <div class="container h-100">
+    <div class="row h-100 align-items-center justify-content-end">
+      <div class="col-md-5 text-left pt-5 pt-md-0">
+        <h1 class="mb-3">Finding Your Perfect Style</h1>
+        <div class="intro-text text-left">
+          <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus at iaculis quam. Integer accumsan tincidunt fringilla.</p>
+          <p>
+            <a href="{% url 'add_to_cart' data.0.id %}" class="btn btn-sm btn-primary">Shop Now</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Collections Section -->
+<div class="site-section site-blocks-2">
+  <div class="container">
+    <div class="row">
+      {% for category in items %}
+      <div class="col-sm-6 col-md-6 col-lg-4 mb-4" data-aos="fade" data-aos-delay="{{ forloop.counter0|add:'0' }}00">
+        <a class="block-2-item" href="?category={{ category.id }}">
+          <figure class="image">
+            {% if category.image %}
+              <img src="{{ category.image.url }}" alt="{{ category.name }}" class="img-fluid">
+            {% else %}
+              <img src="{% static 'assets/images/default_product.jpg' %}" alt="{{ category.name }}" class="img-fluid">
+            {% endif %}
+          </figure>
+          <div class="text text-center mt-2">
+            <span class="text-uppercase">Collections</span>
+            <h3>{{ category.name }}</h3>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- Featured Products Section -->
+<div class="site-section block-3 site-blocks-2 bg-light">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 site-section-heading text-center pt-4">
+        <h2>Featured Products</h2>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <div class="nonloop-block-3 owl-carousel">
+          {% for product in data %}
+          <div class="item">
+            <div class="block-4 text-center">
+              <figure class="block-4-image">
+                {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid">
+                {% else %}
+                  <img src="{% static 'assets/images/default_product.jpg' %}" alt="{{ product.name }}" class="img-fluid">
+                {% endif %}
+              </figure>
+              <div class="block-4-text p-4">
+                <h3><a href="#">{{ product.name }}</a></h3>
+                <p class="mb-0">{{ product.description|truncatewords:10 }}</p>
+                <p class="text-primary font-weight-bold">${{ product.price }}</p>
+                {% if user.is_authenticated %}
+                  <a href="{% url 'add_to_cart' product.id %}" class="btn btn-sm btn-success mt-2">Add to Cart</a>
+                {% else %}
+                  <a href="{% url 'login' %}" class="btn btn-sm btn-primary mt-2">Login to Buy</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-center">No products available.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

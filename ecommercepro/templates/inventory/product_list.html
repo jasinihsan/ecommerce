@@ -1,0 +1,96 @@
+
+{% extends "inventory/inventory_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="content">
+    <div class="page-header">
+      <div class="page-title">
+        <h4>Product List</h4>
+        <h6>Manage your products</h6>
+      </div>
+      <div class="page-btn">
+        <a href="{% url 'add_product' %}" class="btn btn-added">
+          <img src="{% static 'img/icons/plus.svg' %}" alt="img" class="me-1">Add New Product
+        </a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table datanew">
+            <thead>
+              <tr>
+                <th>
+                  <label class="checkboxs">
+                    <input type="checkbox" id="select-all"><span class="checkmarks"></span>
+                  </label>
+                </th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Brand</th>
+                <th>Price</th>
+                <th>Unit</th>
+                <th>Qty</th>
+                <th>Created By</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for product in products %}
+              <tr>
+                <td>
+                  <label class="checkboxs">
+                    <input type="checkbox"><span class="checkmarks"></span>
+                  </label>
+                </td>
+
+                <td class="productimgname">
+                  <a href="javascript:void(0);" class="product-img">
+                    {% if product.image %}
+                      <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                      <img src="{% static 'img/product/default.jpg' %}" alt="No image">
+                    {% endif %}
+                  </a>
+                  <a href="javascript:void(0);">{{ product.name }}</a>
+                </td>
+
+                <td>{{ product.category.name|default:"N/A" }}</td>
+                <td>{{ product.brand.name|default:"N/A" }}</td>
+                <td>{{ product.price }}</td>
+                <td>{{ product.unit }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>{{ product.created_by.email|default:"Admin" }}</td>
+
+                <td>
+                  <!-- ✅ View Button (Optional) -->
+                  <a class="me-3" href="#"><img src="{% static 'img/icons/eye.svg' %}" alt="View"></a>
+
+                  <!-- ✅ Edit Button -->
+                  <a class="me-3" href="{% url 'edit_product' product.id %}">
+                    <img src="{% static 'img/icons/edit.svg' %}" alt="Edit">
+                  </a>
+
+                  <!-- ✅ Delete Button -->
+                  <a class="confirm-text" href="{% url 'delete_product' product.id %}">
+                    <img src="{% static 'img/icons/delete.svg' %}" alt="Delete">
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="9" class="text-center">No products found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
