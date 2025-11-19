@@ -3,6 +3,7 @@ from django.db import models
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
+
 User = get_user_model()
 
 class Category(models.Model):
@@ -45,6 +46,8 @@ class Product(models.Model):
     status = models.BooleanField(default=True)
     created_at = models.DateTimeField(default=timezone.now)  # ✅ same fix
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    is_available = models.BooleanField(default=True) 
 
     def __str__(self):
         return self.name
+

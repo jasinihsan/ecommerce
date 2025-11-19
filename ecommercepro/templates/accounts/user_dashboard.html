@@ -1,2 +1,118 @@
-<h2>Welcome {{ request.user.email }}</h2>
-<p>This is your user dashboard.</p>
+{% extends 'index_base.html' %}
+{% load static %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block content %}
+<div class="bg-gray-100 min-h-screen py-10 w-full">
+  <div class="max-w-7xl mx-auto px-6">
+
+    <!-- Profile Section + Quick Stats -->
+    <section class="bg-white shadow-md rounded-xl p-6 mb-10 flex flex-col lg:flex-row items-start lg:items-center gap-6">
+      
+      <!-- Profile Card -->
+      <div class="flex items-center gap-4">
+        <img src="{{ request.user.profile_image.url|default:'/static/images/default_avatar.png' }}" 
+             alt="avatar" 
+             class="w-24 h-24 rounded-full object-cover border-2 border-blue-500">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800">
+            {{ request.user.first_name|default:request.user.email }}
+          </h2>
+          <p class="text-gray-500 text-sm mt-1">Member since {{ request.user.date_joined|date:"M Y" }}</p>
+          <a href="{% url 'edit_profile' %}" class="mt-2 inline-block text-blue-600 hover:text-blue-700 text-sm font-medium">
+            Edit Profile
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-6 mt-6 lg:mt-0 lg:ml-auto">
+        <div class="bg-blue-50 p-4 rounded-xl shadow-md text-center">
+          <h3 class="text-gray-500 text-sm">Total Orders</h3>
+          <p class="text-2xl font-bold text-blue-600 mt-1">{{ total_orders|default:"0" }}</p>
+        </div>
+        <div class="bg-green-50 p-4 rounded-xl shadow-md text-center">
+          <h3 class="text-gray-500 text-sm">Completed Orders</h3>
+          <p class="text-2xl font-bold text-green-600 mt-1">{{ completed_orders|default:"0" }}</p>
+        </div>
+        <div class="bg-yellow-50 p-4 rounded-xl shadow-md text-center">
+          <h3 class="text-gray-500 text-sm">Pending Payments</h3>
+          <p class="text-2xl font-bold text-yellow-600 mt-1">{{ pending_payments|default:"0" }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Orders Section -->
+    <section class="bg-white rounded-xl shadow-md p-6 mb-10">
+      <h3 class="text-xl font-bold text-gray-800 mb-4">Recent Orders</h3>
+      {% if recent_orders %}
+      <div class="overflow-x-auto rounded-lg shadow">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="py-3 px-4 text-sm font-semibold text-gray-600">Order ID</th>
+              <th class="py-3 px-4 text-sm font-semibold text-gray-600">Product</th>
+              <th class="py-3 px-4 text-sm font-semibold text-gray-600">Quantity</th>
+              <th class="py-3 px-4 text-sm font-semibold text-gray-600">Amount</th>
+              <th class="py-3 px-4 text-sm font-semibold text-gray-600">Status</th>
+              <th class="py-3 px-4 text-sm font-semibold text-gray-600">Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in recent_orders %}
+              {% for item in order.items.all %}
+              <tr class="border-b hover:bg-gray-50 transition">
+                <td class="py-3 px-4 text-gray-700 font-semibold">#{{ order.id }}</td>
+                <td class="py-3 px-4 text-gray-700">{{ item.product.name }}</td>
+                <td class="py-3 px-4 text-gray-700">{{ item.quantity }}</td>
+                <td class="py-3 px-4 text-gray-700">₹{{ item.subtotal|floatformat:2 }}</td>
+                <td class="py-3 px-4">
+                  <span class="px-2 py-1 rounded-full text-sm font-semibold
+                       {% if order.status == 'Completed' %}bg-green-100 text-green-700
+                       {% elif order.status == 'Pending' %}bg-yellow-100 text-yellow-700
+                       {% else %}bg-gray-100 text-gray-700{% endif %}">
+                    {{ order.status }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-gray-700">{{ order.created_at|date:"M d, Y" }}</td>
+              </tr>
+              {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-gray-500 text-center py-4">No recent orders found.</p>
+      {% endif %}
+    </section>
+
+    <!-- Wishlist Section -->
+    <section class="bg-white rounded-xl shadow-md p-6">
+      <h3 class="text-xl font-bold text-gray-800 mb-4">Wishlist</h3>
+      {% if wishlist_items %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for item in wishlist_items %}
+        <div class="bg-gray-50 rounded-lg overflow-hidden border hover:shadow-lg transition transform hover:-translate-y-1 duration-200">
+          <img src="{{ item.product.image.url|default:'/static/images/default_product.png' }}" 
+               alt="{{ item.product.name }}" 
+               class="w-full h-48 object-cover">
+          <div class="p-4">
+            <h4 class="text-lg font-semibold text-gray-800">{{ item.product.name }}</h4>
+            <p class="text-gray-500 text-sm mb-2">{{ item.product.category.name }}</p>
+            <a href="{% url 'product_detail' item.product.id %}" 
+               class="bg-blue-600 hover:bg-blue-700 text-white w-full py-2 rounded-lg text-sm inline-block text-center shadow-sm transition">
+               View Details
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="text-gray-500 text-center">Your wishlist is empty.</p>
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+{% endblock %}

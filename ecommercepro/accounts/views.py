@@ -7,7 +7,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 import random, time
 from .models import CustomUser
-
+from .forms import CustomUserChangeForm
+from cart.models import Order
 
 # ---------------- ROLE-BASED DECORATOR ----------------
 def role_required(allowed_roles):
@@ -150,3 +151,35 @@ def logout_view(request):
     logout(request)
     messages.success(request, "You have been logged out successfully.")
     return redirect('login')
+
+
+@login_required
+def profile(request):
+    # replace with real context/template
+    return render(request, 'accounts/profile.html', {})
+
+@login_required
+def edit_profile(request):
+    if request.method == 'POST':
+        form = CustomUserChangeForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect('user_dashboard')
+    else:
+        form = CustomUserChangeForm(instance=request.user)
+
+    return render(request, 'accounts/edit_profile.html', {'form': form})
+
+@login_required
+def my_orders(request):
+    orders = Order.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'accounts/my_orders.html', {'orders': orders})
+
+
+
+@login_required
+def wishlist(request):
+    # If you have a Wishlist model, replace the placeholder
+    # items = Wishlist.objects.filter(user=request.user)
+    items = []  # placeholder
+    return render(request, 'accounts/wishlist.html', {'items': items})

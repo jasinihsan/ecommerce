@@ -2,13 +2,17 @@ from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.models import Permission
 from inventory.models import Category, Product
 from django.core.paginator import Paginator
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.shortcuts import redirect
 
 
 def index(request):
-    data = Product.objects.all()
-    items = Category.objects.all()
-    
-    return render(request, 'index.html',{'data':data,'items':items})  # Make sure you have index.html template
+    # active categories
+    items = Category.objects.filter(status=True)
+    # featured products (limit 8)
+    data = Product.objects.filter(status=True)[:8]
+    return render(request, 'index.html', {'items': items, 'data': data}) # Make sure you have index.html template
 
 def superadmin_dashboard(request):
     return render(request, 'accounts/superadmin_dashboard.html')
@@ -71,3 +75,22 @@ def product_detail(request, id):
         'related_products': related_products,
     }
     return render(request, 'shop_single.html', context)
+
+@login_required
+
+def add_to_cart(request, id):
+    product = get_object_or_404(Product, id=id)
+    # basic example, you can integrate full cart model later
+    messages.success(request, f"{product.name} added to your cart!")
+    return redirect('shop')
+
+def shop_by_category(request, category_id):
+    category = get_object_or_404(Category, id=category_id)
+    products = Product.objects.filter(category=category)
+    categories = Category.objects.all()
+    context = {
+        'products': products,
+        'categories': categories,
+        'selected_category': category.id
+    }
+    return render(request, 'shop.html', context)

@@ -2,6 +2,15 @@
 {% load static %}
 
 {% block content %}
+
+<div class="form-group">
+  <label for="payment_method" class="text-black">Payment Method <span class="text-danger">*</span></label>
+  <select id="payment_method" class="form-control" name="payment_method" required>
+    <option value="cod">Cash on Delivery</option>
+    <option value="razorpay">Razorpay</option>
+  </select>
+</div>
+
 <div class="site-section">
   <div class="container">
     <div class="row">
@@ -12,7 +21,7 @@
           Your order was successfully completed.
         </p>
         <p>
-          <a href="{% url 'shop' %}" class="btn btn-sm btn-primary">Back to shop</a>
+          <a href="{% url 'index' %}" class="btn btn-sm btn-primary">Back to shop</a>
         </p>
       </div>
     </div>

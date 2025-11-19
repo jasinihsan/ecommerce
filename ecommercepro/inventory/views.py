@@ -2,6 +2,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Product , Category , Brand 
 from .forms import ProductForm , CategoryForm , BrandForm
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required   
+
 
 def product_list(request):
     products = Product.objects.select_related('category', 'brand', 'created_by').all()
@@ -97,22 +100,23 @@ def category_list(request):
 
 
 def edit_category(request, pk):
-    category = get_object_or_404(Category, pk=pk)
+    category = get_object_or_404(Category, id=pk)
 
     if request.method == 'POST':
-        category.name = request.POST.get('name')
-        category.code = request.POST.get('code')
-        category.description = request.POST.get('description')
-        category.status = True if request.POST.get('status') == 'active' else False
+        form = CategoryForm(request.POST, request.FILES, instance=category)
+        if form.is_valid():
+            if form.has_changed():  # Detect changes
+                form.save()
+                messages.success(request, "Category updated successfully!")
+            else:
+                messages.info(request, "No changes detected.")
+            return redirect('category_list')
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = CategoryForm(instance=category)
 
-        # ✅ Handle image update
-        if 'image' in request.FILES and request.FILES['image']:
-            category.image = request.FILES['image']  # update new image
-
-        category.save()
-        return redirect('category_list')
-
-    return render(request, 'inventory/edit_category.html', {'category': category})
+    return render(request, 'inventory/edit_category.html', {'form': form})
 
 def delete_category(request, id):
     category = get_object_or_404(Category, id=id)
@@ -152,3 +156,14 @@ def delete_brand(request, brand_id):
         brand.delete()
         return redirect('brand_list')
     return render(request, 'confirm_delete_brand.html', {'brand': brand})
+
+
+def catalogue(request):
+    category = request.GET.get('category')
+    products = Product.objects.all()
+    if category:
+        products = products.filter(category=category)
+
+    categories = Product.objects.values_list('category', flat=True).distinct()
+    return render(request, 'inventory/catalogue.html', {'products': products, 'categories': categories}) 
+        

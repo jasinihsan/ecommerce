@@ -12,6 +12,13 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
+
+
+load_dotenv()
+print("RAZORPAY_KEY_ID from env:", os.getenv("RAZORPAY_KEY_ID"))
+print("RAZORPAY_KEY_SECRET from env:", os.getenv("RAZORPAY_KEY_SECRET"))
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -44,7 +51,13 @@ INSTALLED_APPS = [
     'inventory',
     'core',
     'cart',
+    'payments',
+    'razorpay',
+    'crispy_forms',
+    'crispy_bootstrap5',
 ]
+CRISPY_ALLOWED_TEMPLATE_PACKS = ["bootstrap5"]
+CRISPY_TEMPLATE_PACK = "bootstrap5"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -146,3 +159,10 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'jasinihsan07@gmail.com'           # Replace this
 EMAIL_HOST_PASSWORD = 'vmigkmwpergxzvsc'          # Use Gmail app password
 DEFAULT_FROM_EMAIL = 'jasinihsan07@gmail.com' 
+
+# Razorpay settings
+
+
+RAZORPAY_KEY_ID = os.getenv('RAZORPAY_KEY_ID', '').strip()
+RAZORPAY_KEY_SECRET = os.getenv('RAZORPAY_KEY_SECRET', '').strip()
+RAZORPAY_MODE = os.getenv('RAZORPAY_MODE', 'test').strip()

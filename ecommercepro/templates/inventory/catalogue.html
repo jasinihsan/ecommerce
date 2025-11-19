@@ -1,0 +1,87 @@
+{% extends 'index_base.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-5">
+  <h2 class="text-center mb-4">🛍️ Product Catalogue</h2>
+  <div class="row">
+    {% for product in products %}
+      <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+          <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+          <div class="card-body text-center">
+            <h5 class="card-title">{{ product.name }}</h5>
+            <p class="text-muted">₹{{ product.price }}</p>
+            <button class="btn btn-primary add-to-cart-btn" data-id="{{ product.id }}">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center">No products found.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.cart-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #28a745;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  display: none;
+  z-index: 9999;
+}
+</style>
+
+<script>
+$(document).ready(function() {
+  $(".add-to-cart-btn").click(function(e) {
+    e.preventDefault();
+    const btn = $(this);
+    const productId = btn.data("id");
+
+    // Construct URL using Django URL pattern
+    const url = "{% url 'add_to_cart' 0 %}".replace('0', productId);
+
+    $.ajax({
+      url: url,
+      type: "POST",
+      data: {
+        csrfmiddlewaretoken: "{{ csrf_token }}",
+        quantity: 1
+      },
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      success: function(response) {
+        if (response.status === "success") {
+          // Update cart count dynamically
+          $("#cart-count").text(response.cart_count);
+
+          // Show toast message
+          const toast = $('<div class="cart-toast">'+response.message+'</div>');
+          $("body").append(toast);
+          toast.fadeIn(300).delay(1500).fadeOut(300, function(){ $(this).remove(); });
+
+          // Disable button temporarily
+          btn.prop("disabled", true);
+          setTimeout(() => btn.prop("disabled", false), 1500);
+        } else {
+          alert(response.message);
+        }
+      },
+      error: function() {
+        alert("Please login to add items to your cart.");
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+
+{% extends "index_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-4">
+
+                    <h3 class="mb-4 text-center">👤 My Profile</h3>
+
+                    <div class="mb-3">
+                        <label class="fw-bold">Full Name</label>
+                        <p class="form-control">{{ user.first_name }} {{ user.last_name }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-bold">Email</label>
+                        <p class="form-control">{{ user.email }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-bold">Phone</label>
+                        <p class="form-control">{{ user.phone|default:"Not added" }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-bold">Address</label>
+                        <p class="form-control">{{ user.address|default:"Not added" }}</p>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="{% url 'profile' %}" class="btn btn-primary px-4">
+                            Edit Profile
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

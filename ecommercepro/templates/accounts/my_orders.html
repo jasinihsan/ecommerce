@@ -1,0 +1,37 @@
+
+{% extends "index_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <h3 class="mb-4">📦 My Orders</h3>
+
+      {% if orders %}
+        <div class="list-group">
+          {% for order in orders %}
+            <div class="list-group-item mb-2">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <strong>Order #{{ order.id }}</strong><br>
+                  <small>{{ order.created_at }}</small>
+                </div>
+                <div>
+                  <span class="badge bg-secondary">₹ {{ order.total|default:"-" }}</span>
+                </div>
+              </div>
+              <div class="mt-2">
+                <small>Status: {{ order.status|default:"Pending" }}</small>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="alert alert-info">You have no orders yet.</div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,4 +1,3 @@
-
 {% extends "inventory/inventory_base.html" %}
 {% load static %}
 
@@ -14,67 +13,94 @@
 
     <div class="card">
       <div class="card-body">
-        <form method="POST" enctype="multipart/form-data">
+        <form method="POST" enctype="multipart/form-data" id="categoryForm">
           {% csrf_token %}
-          <div class="row">
 
-            <div class="col-lg-6 col-sm-6 col-12">
-              <div class="form-group">
-                <label>Category Name</label>
-                <input type="text" name="name" class="form-control" value="{{ category.name }}" required>
-              </div>
-            </div>
-
-            <div class="col-lg-6 col-sm-6 col-12">
-              <div class="form-group">
-                <label>Category Code</label>
-                <input type="text" name="code" class="form-control" value="{{ category.code }}" required>
-              </div>
-            </div>
-
-            <div class="col-lg-12">
-              <div class="form-group">
-                <label>Description</label>
-                <textarea class="form-control" name="description" rows="3">{{ category.description }}</textarea>
-              </div>
-            </div>
-
-            <div class="col-lg-6 col-sm-6 col-12">
-              <div class="form-group">
-                <label>Status</label>
-                <select name="status" class="select form-control">
-                  <option value="active" {% if category.status == 'active' %}selected{% endif %}>Active</option>
-                  <option value="inactive" {% if category.status == 'inactive' %}selected{% endif %}>Inactive</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="col-lg-12">
-              <div class="form-group">
-                <label>Category Image</label>
-                <div class="image-upload">
-                  <input type="file" name="image">
-                  <div class="image-uploads">
-                    {% if category.image %}
-                      <img src="{{ category.image.url }}" alt="{{ category.name }}" width="80" class="mb-2"><br>
-                    {% endif %}
-                    <img src="{% static 'assets/img/icons/upload.svg' %}" alt="Upload">
-                    <h4>Drag and drop a file to upload</h4>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col-lg-12">
-              <button type="submit" class="btn btn-submit me-2">Update</button>
-              <a href="{% url 'category_list' %}" class="btn btn-cancel">Cancel</a>
-            </div>
-
+          <div class="form-group">
+            <label>Category Name</label>
+            <input type="text" name="name" class="form-control" value="{{ category.name }}" required>
           </div>
+
+          <div class="form-group">
+            <label>Category Code</label>
+            <input type="text" name="code" class="form-control" value="{{ category.code }}" required>
+          </div>
+
+          <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-control" name="description" rows="3">{{ category.description }}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+              <option value="active" {% if category.status == 'active' %}selected{% endif %}>Active</option>
+              <option value="inactive" {% if category.status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Category Image</label>
+            <div id="drop-area" style="border: 2px dashed #ccc; padding: 20px; text-align:center;">
+              {% if category.image %}
+                <img src="{{ category.image.url }}" width="80" class="mb-2" id="preview"><br>
+              {% else %}
+                <img src="{% static 'assets/img/icons/upload.svg' %}" width="50" id="preview"><br>
+              {% endif %}
+              <p>Drag & Drop an image or click to select</p>
+              <input type="file" name="image" id="fileElem" accept="image/*" style="display:none;">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary mt-2">Update</button>
+          <a href="{% url 'category_list' %}" class="btn btn-secondary mt-2">Cancel</a>
         </form>
       </div>
     </div>
-
   </div>
 </div>
+
+<!-- Display messages -->
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-success">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<!-- JS for drag-and-drop -->
+<script>
+  const dropArea = document.getElementById('drop-area');
+  const fileInput = document.getElementById('fileElem');
+  const preview = document.getElementById('preview');
+
+  dropArea.addEventListener('click', () => fileInput.click());
+
+  dropArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropArea.style.background = "#f0f0f0";
+  });
+
+  dropArea.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    dropArea.style.background = "#fff";
+  });
+
+  dropArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropArea.style.background = "#fff";
+
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      fileInput.files = files; // ✅ Assign dropped file to input
+      preview.src = URL.createObjectURL(files[0]); // show preview
+    }
+  });
+
+  // Preview selected file when using file picker
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+      preview.src = URL.createObjectURL(fileInput.files[0]);
+    }
+  });
+</script>
 {% endblock %}

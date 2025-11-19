@@ -1,35 +1,44 @@
-{% extends "index_base.html" %}
+{% extends 'index_base.html' %}
 {% load static %}
-
 {% block content %}
-<div class="container mt-5 mb-5">
-  <h2 class="text-center mb-4">🛒 Your Shopping Cart</h2>
+<div class="container mt-5">
+  <h2 class="text-center mb-4">🛒 Your Cart</h2>
 
   {% if cart_items %}
-  <table class="table table-striped">
-    <thead class="table-dark">
+  <table class="table table-bordered align-middle text-center">
+    <thead>
       <tr>
         <th>Product</th>
         <th>Price</th>
         <th>Quantity</th>
-        <th>Subtotal</th>
+        <th>Total</th>
         <th>Action</th>
       </tr>
     </thead>
     <tbody>
       {% for item in cart_items %}
       <tr>
-        <td>
-          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" width="80" class="rounded">
+        <td class="text-start">
+          {% if item.product.image %}
+          <img src="{{ item.product.image.url }}" width="50" height="50" class="me-2" alt="{{ item.product.name }}">
+          {% endif %}
           {{ item.product.name }}
         </td>
         <td>₹{{ item.product.price }}</td>
-        <td>{{ item.quantity }}</td>
-        <td>₹{{ item.subtotal }}</td>
         <td>
-          <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-danger btn-sm">
-            Remove
-          </a>
+          <form method="POST" action="{% url 'update_cart' item.id %}" class="d-flex justify-content-center align-items-center">
+            {% csrf_token %}
+            <button type="submit" name="quantity" value="{{ item.quantity|add:-1 }}" class="btn btn-sm btn-outline-secondary me-1">-</button>
+            <input type="text" name="quantity_display" value="{{ item.quantity }}" class="form-control text-center me-1" style="width: 50px;" readonly>
+            <button type="submit" name="quantity" value="{{ item.quantity|add:1 }}" class="btn btn-sm btn-outline-secondary">+</button>
+          </form>
+        </td>
+        <td>₹{{ item.total_price }}</td>
+        <td>
+          <form method="POST" action="{% url 'remove_from_cart' item.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+          </form>
         </td>
       </tr>
       {% endfor %}
@@ -37,14 +46,12 @@
   </table>
 
   <div class="text-end mt-3">
-    <h4>Total: <strong>₹{{ total_price }}</strong></h4>
-    <a href="#" class="btn btn-success mt-2">Proceed to Checkout</a>
+    <h4>Total: ₹{{ total }}</h4>
+    <a href="{% url 'checkout' %}" class="btn btn-success">Proceed to Checkout</a>
   </div>
+
   {% else %}
-  <div class="text-center mt-5">
-    <h4>Your cart is empty 🛍️</h4>
-    <a href="/shop/" class="btn btn-primary mt-3">Continue Shopping</a>
-  </div>
+  <p class="text-center">Your cart is empty.</p>
   {% endif %}
 </div>
 {% endblock %}

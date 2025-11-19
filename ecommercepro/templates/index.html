@@ -11,7 +11,7 @@
         <div class="intro-text text-left">
           <p class="mb-4">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Phasellus at iaculis quam. Integer accumsan tincidunt fringilla.</p>
           <p>
-            <a href="{% url 'add_to_cart' data.0.id %}" class="btn btn-sm btn-primary">Shop Now</a>
+            <a href="{% url 'shop' %}" class="btn btn-sm btn-primary">Shop Now</a>
           </p>
         </div>
       </div>
@@ -24,18 +24,18 @@
   <div class="container">
     <div class="row">
       {% for category in items %}
-      <div class="col-sm-6 col-md-6 col-lg-4 mb-4" data-aos="fade" data-aos-delay="{{ forloop.counter0|add:'0' }}00">
-        <a class="block-2-item" href="?category={{ category.id }}">
-          <figure class="image">
+      <div class="col-sm-6 col-md-6 col-lg-4 mb-4 d-flex align-items-stretch" data-aos="fade" data-aos-delay="{{ forloop.counter0|add:'0' }}00">
+        <a class="block-2-item w-100 text-center" href="{% url 'category_products' category.id %}">
+          <figure class="image mb-2">
             {% if category.image %}
-              <img src="{{ category.image.url }}" alt="{{ category.name }}" class="img-fluid">
+              <img src="{{ category.image.url }}" alt="{{ category.name }}" class="img-fluid rounded" style="height:200px; object-fit:cover; width:100%;">
             {% else %}
-              <img src="{% static 'assets/images/default_product.jpg' %}" alt="{{ category.name }}" class="img-fluid">
+              <img src="{% static 'assets/images/default_product.jpg' %}" alt="{{ category.name }}" class="img-fluid rounded" style="height:200px; object-fit:cover; width:100%;">
             {% endif %}
           </figure>
-          <div class="text text-center mt-2">
-            <span class="text-uppercase">Collections</span>
-            <h3>{{ category.name }}</h3>
+          <div class="text mt-2">
+            <span class="text-uppercase small text-muted">Collections</span>
+            <h3 class="h5">{{ category.name }}</h3>
           </div>
         </a>
       </div>
@@ -57,22 +57,28 @@
         <div class="nonloop-block-3 owl-carousel">
           {% for product in data %}
           <div class="item">
-            <div class="block-4 text-center">
-              <figure class="block-4-image">
+            <div class="block-4 text-center border rounded d-flex flex-column h-100">
+              <figure class="block-4-image mb-3" style="flex:0 0 auto;">
                 {% if product.image %}
-                  <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid">
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded" style="height:250px; object-fit:cover; width:100%;">
                 {% else %}
-                  <img src="{% static 'assets/images/default_product.jpg' %}" alt="{{ product.name }}" class="img-fluid">
+                  <img src="{% static 'assets/images/default_product.jpg' %}" alt="{{ product.name }}" class="img-fluid rounded" style="height:250px; object-fit:cover; width:100%;">
                 {% endif %}
               </figure>
-              <div class="block-4-text p-4">
-                <h3><a href="#">{{ product.name }}</a></h3>
-                <p class="mb-0">{{ product.description|truncatewords:10 }}</p>
-                <p class="text-primary font-weight-bold">${{ product.price }}</p>
+              <div class="block-4-text p-3" style="flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <h3 class="h5"><a href="#">{{ product.name }}</a></h3>
+                  <p class="mb-2">{{ product.description|truncatewords:10 }}</p>
+                  <p class="text-primary font-weight-bold">₹{{ product.price }}</p>
+                </div>
                 {% if user.is_authenticated %}
-                  <a href="{% url 'add_to_cart' product.id %}" class="btn btn-sm btn-success mt-2">Add to Cart</a>
+                <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="btn btn-sm btn-success mt-2 w-100">Add to Cart</button>
+                </form>
                 {% else %}
-                  <a href="{% url 'login' %}" class="btn btn-sm btn-primary mt-2">Login to Buy</a>
+                  <a href="{% url 'login' %}" class="btn btn-sm btn-primary mt-2 w-100">Login to Buy</a>
                 {% endif %}
               </div>
             </div>
@@ -85,5 +91,24 @@
     </div>
   </div>
 </div>
+
+<!-- Owl Carousel Initialization -->
+<script>
+  $(document).ready(function(){
+    $(".nonloop-block-3").owlCarousel({
+      loop:true,
+      margin:30,
+      nav:true,
+      dots:false,
+      responsive:{
+        0:{items:1},
+        600:{items:2},
+        1000:{items:3}
+      }
+    });
+  });
+</script>
+
+
 
 {% endblock %}

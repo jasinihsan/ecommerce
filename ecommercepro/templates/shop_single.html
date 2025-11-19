@@ -41,8 +41,9 @@
             <label>Quantity</label>
             <input type="number" name="quantity" class="form-control w-25" value="1" min="1" max="{{ product.stock }}">
           </div>
-          <button type="submit" class="btn btn-primary btn-sm">Add To Cart</button>
-          <a href="{% url 'checkout' %}" class="btn btn-success btn-sm">Proceed to Checkout</a>
+          <button type="submit" name="action" value="add_to_cart" class="btn btn-primary btn-sm">Add To Cart</button>
+          <button type="submit" name="action" value="checkout" class="btn btn-success btn-sm">Proceed to Checkout</button>
+
         </form>
       </div>
     </div>
@@ -60,7 +61,7 @@
       <div class="col-sm-6 col-lg-3 mb-4" data-aos="fade-up">
         <div class="block-4 text-center border">
           <figure class="block-4-image">
-            <a href="{% url 'shop_single' item.id %}">
+            <a href="{% url 'product_detail' item.id %}">
               {% if item.image %}
                 <img src="{{ item.image.url }}" alt="{{ item.name }}" class="img-fluid">
               {% else %}
@@ -69,7 +70,7 @@
             </a>
           </figure>
           <div class="block-4-text p-4">
-            <h3><a href="{% url 'shop_single' item.id %}">{{ item.name }}</a></h3>
+            <h3><a href="{% url 'product_detail'  item.id %}">{{ item.name }}</a></h3>
             <p class="text-primary font-weight-bold">₹{{ item.price }}</p>
           </div>
         </div>

@@ -2,6 +2,7 @@
 {% load static %}
 {% block content %}
 
+<!-- 🧭 Breadcrumb -->
 <div class="bg-light py-3">
   <div class="container">
     <div class="row">
@@ -14,75 +15,79 @@
   </div>
 </div>
 
+<!-- 🛍️ Category Filter -->
+<div class="container my-4 text-center">
+  <a href="{% url 'shop' %}" class="btn btn-outline-dark {% if not selected_category %}active{% endif %} mx-1">
+    All
+  </a>
+  {% for category in categories %}
+  <a href="{% url 'shop_by_category' category.id %}" class="btn btn-outline-dark {% if selected_category == category.id %}active{% endif %} mx-1">
+    {{ category.name }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- 🧾 Products Section -->
 <div class="site-section">
   <div class="container">
     <div class="row mb-5">
-      <div class="col-md-9 order-2">
+      {% for product in products %}
+      <div class="col-sm-6 col-lg-4 mb-4" data-aos="fade-up">
+        <div class="block-4 text-center border">
+          <figure class="block-4-image">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid">
+            {% else %}
+              <img src="{% static 'assets/images/default_product.jpg' %}" alt="No image" class="img-fluid">
+            {% endif %}
+          </figure>
+          <div class="block-4-text p-4">
+            <h3>{{ product.name }}</h3>
+            <p class="mb-0">{{ product.description|truncatechars:50 }}</p>
+            <p class="text-primary font-weight-bold">₹{{ product.price }}</p>
 
-        <div class="row mb-5">
-          {% for product in products %}
-          <div class="col-sm-6 col-lg-4 mb-4" data-aos="fade-up">
-            <div class="block-4 text-center border">
-              <figure class="block-4-image">
-                <a href="{% url 'product_detail' product.id %}">
-                  <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid">
-                </a>
-              </figure>
-              <div class="block-4-text p-4">
-                <h3><a href="{% url 'product_detail' product.id %}">{{ product.name }}</a></h3>
-                <p class="mb-0">{{ product.description|truncatechars:50 }}</p>
-                <p class="text-primary font-weight-bold">₹{{ product.price }}</p>
-              </div>
-            </div>
-          </div>
-          {% empty %}
-          <div class="col-12 text-center">
-            <p>No products found.</p>
-          </div>
-          {% endfor %}
-        </div>
-
-        <div class="row" data-aos="fade-up">
-          <div class="col-md-12 text-center">
-            {% if is_paginated %}
-            <div class="site-block-27">
-              <ul>
-                {% if page_obj.has_previous %}
-                  <li><a href="?page={{ page_obj.previous_page_number }}">&lt;</a></li>
-                {% endif %}
-                {% for num in page_obj.paginator.page_range %}
-                  {% if page_obj.number == num %}
-                    <li class="active"><span>{{ num }}</span></li>
-                  {% else %}
-                    <li><a href="?page={{ num }}">{{ num }}</a></li>
-                  {% endif %}
-                {% endfor %}
-                {% if page_obj.has_next %}
-                  <li><a href="?page={{ page_obj.next_page_number }}">&gt;</a></li>
-                {% endif %}
-              </ul>
-            </div>
+            {% if user.is_authenticated %}
+              <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-success mt-2">
+                  Add to Cart
+                </button>
+              </form>
+            {% else %}
+              <a href="{% url 'login' %}" class="btn btn-sm btn-primary mt-2">Login to Buy</a>
             {% endif %}
           </div>
         </div>
       </div>
+      {% empty %}
+      <div class="col-12 text-center">
+        <p>No products available.</p>
+      </div>
+      {% endfor %}
+    </div>
 
-      <!-- Sidebar -->
-      <div class="col-md-3 order-1 mb-5 mb-md-0">
-        <div class="border p-4 rounded mb-4">
-          <h3 class="mb-3 h6 text-uppercase text-black d-block">Categories</h3>
-          <ul class="list-unstyled mb-0">
-            {% for category in categories %}
-              <li class="mb-1">
-                <a href="{% url 'category_products' category.id %}" class="d-flex">
-                  <span>{{ category.name }}</span>
-                </a>
-              </li>
-            {% empty %}
-              <li>No categories available.</li>
+    <!-- 📄 Pagination -->
+    <div class="row" data-aos="fade-up">
+      <div class="col-md-12 text-center">
+        {% if is_paginated %}
+        <div class="site-block-27">
+          <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&lt;</a></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+              {% if page_obj.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+              {% else %}
+                <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+              {% endif %}
             {% endfor %}
+            {% if page_obj.has_next %}
+              <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&gt;</a></li>
+            {% endif %}
           </ul>
         </div>
+        {% endif %}
       </div>
     </div>
   </div>
